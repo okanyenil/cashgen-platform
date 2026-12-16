@@ -149,8 +149,9 @@ const TYPES={both:'EBITDA + nakit',ebitda:'Sadece EBITDA',cash:'Sadece nakit',un
 const BUD={in:'Bütçede',out:'Bütçe dışı',unknown:'Belirsiz'};
 const TCOL={both:'var(--both)',ebitda:'var(--ebitda)',cash:'var(--cash)',unknown:'var(--unk)'};
 const BCOL={in:'var(--in)',out:'var(--out)',unknown:'var(--unk)'};
-const PNLR=[[/doğalgaz|dogalgaz|natural gas/,'Natural gas'],[/elektrik|electric|i-rec|irec/,'Electricity'],[/hammadde|raw material/,'Raw material'],[/ambalaj|packag/,'Packaging'],[/navlun|lojistik|nakliye|freight|depolama/,'Logistics & warehousing'],[/pazarlama|reklam|marketing|prekande|perakende/,'Marketing expenses'],[/komisyon|prim|bayi/,'Sales commissions & incentives'],[/lisans|sunucu|yazilim|license/,'IT licenses & infrastructure'],[/danişman|consult/,'Consulting fees'],[/seyahat|vize|travel/,'Travel'],[/stok|envanter|inventory/,'Inventory (working capital)'],[/teşvik|turquality|incentive/,'Government incentives'],[/personel|maaş|bordro/,'Personnel']];
-const pnlOf=it=>{if(it.man&&it.man.pnl)return{v:it.man.pnl,src:'manuel'};if(it.ai&&it.ai.pnl)return{v:it.ai.pnl,src:'claude'};const t=trl(it.area+' '+it.task);for(const[r,v]of PNLR)if(r.test(t))return{v,src:'kural'};return{v:'Other',src:'kural'}};
+const PNLR=[[/doğalgaz|dogalgaz|natural gas/,'Natural gas'],[/elektrik|electric|i-rec|irec/,'Electricity'],[/hammadde|raw material/,'Raw material'],[/ambalaj|packag/,'Packaging'],[/navlun|lojistik|nakliye|freight|depolama/,'Logistics & warehousing'],[/pazarlama|reklam|marketing|prekande|perakende/,'Marketing expenses'],[/komisyon|prim|bayi/,'Sales commissions & incentives'],[/lisans|sunucu|yazilim|license/,'IT licenses & infrastructure'],[/danişman|consult/,'Consulting fees'],[/seyahat|vize|travel/,'Travel'],[/alacak|tahsilat|receivable|dso|faktoring/,'Receivables'],[/borç|tedarikçi vade|ödeme vade|payable|dpo/,'Payables'],[/stok|envanter|inventory/,'Inventory'],[/capex|yatirim erteleme/,'Capex'],[/teşvik|turquality|incentive/,'Government incentives'],[/personel|maaş|bordro/,'Personnel']];
+const BS=new Set(['Receivables','Payables','Inventory','Capex','Other working capital']);const kindOf=v=>BS.has(v)?'Bilanço':'P&L';
+const pnlOf=it=>{if(it.man&&it.man.pnl)return{v:it.man.pnl,src:'manuel'};if(it.ai&&it.ai.pnl)return{v:it.ai.pnl==='Inventory (working capital)'?'Inventory':it.ai.pnl,src:'claude'};const t=trl(it.area+' '+it.task);for(const[r,v]of PNLR)if(r.test(t))return{v,src:'kural'};return{v:'Other',src:'kural'}};
 const SRC={excel:'Excel',kural:'otomatik kural',claude:'Claude',manuel:'manuel'};
 
 const S={groups:{},items:{},org:{mgmt:['Okan','İrem'],steerco:[]},orgLoaded:false,ready:{g:false,i:false},err:'',db:null,sample:null};
@@ -225,10 +226,10 @@ function splitCard(title,sub,obj,labels,colors,keyName){
 }
 
 function pnlCard(obj,Y){
- const rows=Object.entries(obj).sort((a,b)=>b[1].plan-a[1].plan||b[1].n-a[1].n),mx=Math.max(1,...rows.map(r=>r[1].plan));
- return `<div class="card mt"><h2>P&amp;L kalemi</h2><p class="sub">${Y} planlanan etki ve fiili tasarruf, inisiyatifin etkilediği P&amp;L kalemine göre</p><div class="rows">${rows.map(([k,o])=>`<div class="row" title="${esc(k)}: ${o.n} inisiyatif, plan ${eur(o.plan)}, fiili ${eur(o.act)}">
- <div class="lab"><span>${esc(k)}</span><span><b>${eur(o.plan)}</b> <small>· fiili ${eur(o.act)} · ${o.n} inisiyatif</small></span></div>
- <div class="track"><i style="width:${o.plan/mx*100}%;background:var(--both)"></i></div></div>`).join('')}</div><p class="src mt">Çubuk uzunluğu ${Y} planlanan etkiyi gösterir. Tutarı olmayan inisiyatifler sayıya dahildir.</p></div>`;
+ const rows=Object.entries(obj).sort((a,b)=>(kindOf(a[0])>kindOf(b[0])?-1:kindOf(a[0])<kindOf(b[0])?1:0)||b[1].plan-a[1].plan||b[1].n-a[1].n),mx=Math.max(1,...rows.map(r=>r[1].plan));
+ return `<div class="card mt"><h2>P&amp;L ve bilanço kalemi</h2><p class="sub">${Y} planlanan etki ve fiili tutar, inisiyatifin etkilediği kaleme göre. Bilanço kalemleri (alacak, borç, stok vadeleri) P&amp;L’e değil nakde etki eder.</p><div class="rows">${rows.map(([k,o])=>`<div class="row" title="${esc(k)}: ${o.n} inisiyatif, plan ${eur(o.plan)}, fiili ${eur(o.act)}">
+ <div class="lab"><span><span class="chip" style="margin-right:8px">${kindOf(k)}</span>${esc(k)}</span><span><b>${eur(o.plan)}</b> <small>· fiili ${eur(o.act)} · ${o.n} inisiyatif</small></span></div>
+ <div class="track"><i style="width:${o.plan/mx*100}%;background:${kindOf(k)==='Bilanço'?'var(--cash)':'var(--both)'}"></i></div></div>`).join('')}</div><p class="src mt">Çubuk uzunluğu ${Y} planlanan etkiyi gösterir. Tutarı olmayan inisiyatifler sayıya dahildir.</p></div>`;
 }
 function hero(html){$('#hero').innerHTML=html}
 
@@ -287,7 +288,7 @@ function vGroup(id){
   <input id="fq" type="search" placeholder="Ara" aria-label="İnisiyatiflerde ara" value="${esc(F.q)}">
   <select id="ft" aria-label="Katkı türü filtresi"><option value="">Tüm katkı türleri</option>${Object.entries(TYPES).map(([k,v])=>`<option value="${k}"${F.t===k?' selected':''}>${v}</option>`).join('')}</select>
   <select id="fb" aria-label="Bütçe filtresi"><option value="">Tüm bütçe durumları</option>${Object.entries(BUD).map(([k,v])=>`<option value="${k}"${F.b===k?' selected':''}>${v}</option>`).join('')}</select>
-  <select id="fp" aria-label="P&L kalemi filtresi"><option value="">Tüm P&amp;L kalemleri</option>${pk.map(k=>`<option value="${esc(k)}"${F.p===k?' selected':''}>${esc(k)}</option>`).join('')}</select>
+  <select id="fp" aria-label="P&L ve bilanço kalemi filtresi"><option value="">Tüm P&amp;L / bilanço kalemleri</option>${pk.map(k=>`<option value="${esc(k)}"${F.p===k?' selected':''}>${esc(k)}</option>`).join('')}</select>
   <span class="sp"></span>
  </div>
  <p class="src">${fl.length} / ${its.length} inisiyatif. Katkı türü ve bütçe sınıflandırması proje yönetimi tarafından yapılır; gerekçesi her inisiyatifin altında yazar.</p>
@@ -303,7 +304,7 @@ function itemCard(it){
  <div class="ih"><div><h3><span class="no">${esc(it.no)}</span>${esc(it.area)}</h3>${it.task?`<p>${esc(it.task)}</p>`:''}<p>Sorumlu: ${esc(it.owner)||'—'}</p></div>
  <div class="nums"><div><span>${Y} plan</span><b>${p!=null?eur(p):esc(it.impactRaw?.[Y]||'—')}</b></div><div><span>${Y} fiili</span><b>${it.actual!=null?eur(it.actual):esc(it.actualRaw||'—')}</b></div></div></div>
  <div class="cls">
- <span class="chip"><span class="dot" style="background:${TCOL[c.type.v]};margin:0"></span>${TYPES[c.type.v]}</span><span class="chip"><span class="dot" style="background:${BCOL[c.bud.v]};margin:0"></span>${BUD[c.bud.v]}</span><span class="chip">P&amp;L: ${esc(pnlOf(it).v)}</span></div>
+ <span class="chip"><span class="dot" style="background:${TCOL[c.type.v]};margin:0"></span>${TYPES[c.type.v]}</span><span class="chip"><span class="dot" style="background:${BCOL[c.bud.v]};margin:0"></span>${BUD[c.bud.v]}</span><span class="chip">${kindOf(pnlOf(it).v)==='Bilanço'?'Bilanço':'P&amp;L'}: ${esc(pnlOf(it).v)}</span></div>
  <div class="why">Katkı: ${SRC[c.type.src]}${c.type.why?' — '+esc(c.type.why):''} · Bütçe: ${SRC[c.bud.src]}${c.bud.why?' — '+esc(c.bud.why):''}</div>
  ${det.length||imp?`<details><summary>Detaylar</summary><div class="det">${imp?`<div><b>Etki (EUR)</b>${imp}</div>`:''}${det.map(([l,v])=>`<div><b>${l}</b>${esc(v)}</div>`).join('')}</div></details>`:''}
  </div>`;
