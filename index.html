@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cash Generation proje takip</title>
+<meta name="claude:search" content="Cash Generation programı için proje takip platformu: proje gruplarının standart Excel dosyaları yüklenir, her grubun lideri, ekibi ve inisiyatifleri kendi sayfasında görünür. İnisiyatifler bütçede olup olmamasına ve EBITDA ile nakit katkısına göre sınıflandırılır, yönetim paneli toplam hedef, gerçekleşme ve dağılımları gösterir. Lacivert başlık bandı, çubuk grafikler ve tablolarla bir PMO paneli.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1420);--panel:light-dark(#f4f6fb,#171e2e);--line:light-dark(#dfe3ee,#2a3346);--ink:light-dark(#10162a,#e9edf6);--mute:light-dark(#5a6378,#9aa4ba);--navy:#0b1433;--navy2:#16214d;
+--both:light-dark(#257de0,#338ced);--ebitda:light-dark(#f47230,#e76624);--cash:light-dark(#00b894,#00a888);--unk:light-dark(#a3a9b8,#5d6578);--in:light-dark(#6a4ce2,#9887ef);--out:light-dark(#f2a600,#d28e05);--acc:#e8452c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,4.6vw,48px);font-weight:800}h2{font-size:22px;font-weight:800;margin-bottom:12px}h3{font-size:17px;font-weight:600}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+.top{background:var(--navy);color:#fff}
+.bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-block:14px}
+.brand{font:800 18px "Red Hat Display",sans-serif;margin-right:auto;text-decoration:none;display:flex;gap:10px;align-items:center}
+.brand i{width:14px;height:14px;border-radius:50%;background:var(--acc);display:inline-block}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:#c9d2ee;text-decoration:none;padding:10px 14px;border-radius:8px;font-weight:500;min-height:44px;display:flex;align-items:center}
+nav a[aria-current]{background:var(--navy2);color:#fff}
+nav a:hover{color:#fff}
+.hero{padding-top:28px;padding-bottom:36px}
+.hero p{color:#c9d2ee;margin:10px 0 0;max-width:70ch}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:26px}
+.kpi{background:var(--navy2);border-radius:12px;padding:14px 16px}
+.kpi b{display:block;font:800 clamp(24px,3vw,32px) "Red Hat Display",sans-serif;color:#fff}
+.kpi span{color:#aab5da;font-size:14px}
+.prog{height:10px;background:rgba(255,255,255,.14);border-radius:6px;margin-top:22px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--acc);border-radius:6px}
+main.wrap{padding-top:28px;padding-bottom:60px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px}
+.card{background:var(--panel);border-radius:14px;padding:20px}
+.card .sub{color:var(--mute);font-size:14px;margin:-6px 0 14px}
+.rows{display:grid;gap:12px}
+.row .lab{display:flex;justify-content:space-between;gap:8px;font-size:15px;flex-wrap:wrap}
+.row .lab small{color:var(--mute)}
+.track{height:14px;background:light-dark(#e6e9f2,#232c40);border-radius:4px;margin-top:5px;display:flex;gap:2px;overflow:hidden}
+.track i{display:block;height:100%;border-radius:4px}
+.dot{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:6px;vertical-align:baseline}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:500;color:var(--mute);font-size:13px;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pbar{height:8px;background:light-dark(#e6e9f2,#232c40);border-radius:4px;margin-top:6px;min-width:80px}
+.pbar i{display:block;height:100%;background:var(--both);border-radius:4px}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:13px;padding:2px 9px;border-radius:20px;background:light-dark(#e6e9f2,#232c40);color:var(--ink);white-space:nowrap}
+.src{font-size:12px;color:var(--mute)}
+button,.btn{font:500 15px "Red Hat Text",sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+button.pri,.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--both);outline-offset:2px}
+select,input,textarea{font:16px "Red Hat Text",sans-serif;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{width:100%;min-height:140px;line-height:1.5}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:4px 0 18px}
+.tools .sp{margin-left:auto}
+.item{background:var(--panel);border-radius:14px;padding:16px 18px;margin-bottom:12px;border-left:5px solid var(--unk)}
+.item[data-t=both]{border-left-color:var(--both)}.item[data-t=ebitda]{border-left-color:var(--ebitda)}.item[data-t=cash]{border-left-color:var(--cash)}
+.ih{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 18px}
+.ih .no{color:var(--mute);font-weight:700;margin-right:6px}
+.ih p{margin:4px 0 0;color:var(--mute);font-size:15px}
+.nums{display:flex;gap:18px;text-align:right}
+.nums div span{display:block;font-size:12px;color:var(--mute)}
+.nums div b{font-variant-numeric:tabular-nums}
+.cls{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;align-items:end}
+.cls label{display:grid;gap:3px;font-size:13px;color:var(--mute)}
+.why{font-size:13px;color:var(--mute);margin-top:6px}
+details{margin-top:10px}summary{cursor:pointer;color:var(--both);font-weight:500;min-height:32px}
+.det{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin-top:8px}
+.det div{white-space:pre-line;font-size:15px}.det div b{display:block;font-size:13px;color:var(--mute);font-weight:500}
+.people{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.people span{background:var(--navy2);color:#fff;border-radius:20px;padding:4px 12px;font-size:14px}
+.people span small{color:#aab5da;margin-left:6px}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:36px 20px;text-align:center}
+.drop.on{border-color:var(--both);background:var(--panel)}
+.note{padding:12px 16px;border-radius:10px;background:var(--panel);color:var(--mute);font-size:15px;margin-bottom:16px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 18px;border-radius:10px;z-index:9;max-width:90vw}
+.empty{text-align:center;padding:50px 10px;color:var(--mute)}
+.mt{margin-top:20px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-bottom:12px}
+pre,.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.ih{grid-template-columns:1fr}.nums{text-align:left}}
+@media(prefers-reduced-motion:no-preference){.track i,.pbar i,.prog i{transition:width .4s}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+ <div class="wrap bar">
+  <a class="brand" href="#panel"><i></i>Cash Generation</a>
+  <nav id="nav">
+   <a href="#panel" data-r="panel">Yönetim paneli</a>
+   <a href="#gruplar" data-r="gruplar">Proje grupları</a>
+   <a href="#organizasyon" data-r="organizasyon">Organizasyon</a>
+  </nav>
+ </div>
+ <div class="wrap hero" id="hero"><h1>Cash Generation programı</h1><p>Veriler yükleniyor…</p></div>
+</header>
+<main class="wrap" id="app"></main>
+<div class="toast" id="toast" hidden></div>
+<script>
+{
+/* PARSER-START */
+const trl=s=>String(s??'').toLocaleLowerCase('tr').replace(/ı/g,'i').replace(/\s+/g,' ').trim();
+const slug=s=>trl(s).replace(/ç/g,'c').replace(/ğ/g,'g').replace(/ı/g,'i').replace(/ö/g,'o').replace(/ş/g,'s').replace(/ü/g,'u').normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'grup';
+const txt=v=>v==null?'':String(v).trim();
+const num=v=>{if(typeof v==='number'&&isFinite(v))return v;const s=txt(v).replace(/[€\s]|eur/gi,'');if(/^-?[\d.]+,\d+$/.test(s))return +s.replace(/\./g,'').replace(',','.');if(/^-?\d+(\.\d+)?$/.test(s))return +s;return null};
+const mon=v=>{if(v==null||v==='')return'';let d=v instanceof Date?v:typeof v==='number'?new Date(Math.round((v-25569)*864e5)):null;return d&&!isNaN(d)?d.toISOString().slice(0,7):txt(v)};
+function parseWorkbook(XLSX,wb,fileName){
+  let rows=null,sheet='';
+  for(const n of wb.SheetNames){const r=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:null});if(r.some(x=>x.some(c=>/^(business area|iş alani|konu)$/.test(trl(c))))){rows=r;sheet=n;break}}
+  if(!rows)throw new Error('“Business Area” başlıklı inisiyatif tablosu bulunamadı.');
+  const find=re=>{for(let i=0;i<rows.length;i++)for(let j=0;j<rows[i].length;j++)if(re.test(trl(rows[i][j])))return[i,j];return null};
+  const right=(p,k=1)=>{if(!p)return null;const r=rows[p[0]];for(let j=p[1]+1;j<r.length;j++)if(txt(r[j])!==''){return k===1?r[j]:[r[j],r[j+1]]}return null};
+  const pP=find(/^proje\s*(grubu)?\s*(adi)?\s*:?$/),pL=find(/^(ekip|proje) lideri\s*:?$/),pM=find(/^ekip üyeleri\s*:?$/),pT=find(/^(hedef|hedeflenen) değer\s*:?$/),pC=find(/^(güncel|gerçekleşen) değer\s*:?$/);
+  const name=txt(right(pP))||txt(fileName).replace(/\.xlsx?.*$/i,'');
+  const lead=pL?{name:txt(rows[pL[0]][pL[1]+1]),dept:txt(rows[pL[0]][pL[1]+2])}:{name:'',dept:''};
+  const members=[];
+  if(pM){const c=pM[1]+1,stop=pT?pT[0]:rows.length;for(let i=pM[0];i<stop;i++){const r=rows[i]||[];if(i>pM[0]&&txt(r[pM[1]])!=='')break;const n=txt(r[c]);if(n)members.push({name:n.replace(/\s+/g,' '),dept:txt(r[c+1])})}}
+  const cur=pT?txt(rows[pT[0]][pT[1]+2])||'eur':'eur';
+  const no=(txt(fileName).match(/proje\s*(\d+)/i)||[])[1]||'';
+  const gid=slug((no?'proje'+no+'-':'')+name);
+  const h=find(/^(business area|iş alani|konu)$/)[0];
+  const hdr=rows[h].map(trl),above=(rows[h-1]||[]).map(trl);
+  const col=re=>{let j=hdr.findIndex(x=>re.test(x));if(j<0)j=above.findIndex(x=>re.test(x));return j};
+  const C={area:col(/^(business area|iş alani|konu)/),owner:col(/responsible|sorumlu/),task:col(/^(task|görev|inisiyatif)/),steps:col(/implementation|uygulama adim/),disadv:col(/disadvantage|dezavantaj/),prob:col(/probability|olasilik/),comments:col(/(comments?|yorum)/),start:col(/başlangiç/),status:col(/güncel durum|status/),actual:col(/fiili/),type:col(/ebitda|nakit/),budget:col(/^(bütçe|budget|in budget)/)};
+  const imp={};let actualYear='';hdr.forEach((x,j)=>{const y=(x.match(/(20\d\d)/)||[])[1];if(!y)return;if(/fiili|actual|gerçekleş/.test(x)){actualYear=actualYear||y;return}if(/impact|etki|tahmin|hedef|plan/.test(x))imp[y]=j});
+  const items=[];
+  for(let i=h+1;i<rows.length;i++){const r=rows[i]||[];if(r.some(c=>/^(toplam|total)$/i.test(txt(c))))break;
+    const g=k=>C[k]>=0?txt(r[C[k]]):'';
+    if(!g('area')&&!g('task')&&!g('owner'))continue;
+    const no2=/^\d+$/.test(txt(r[0]))?txt(r[0]):String(items.length+1);
+    const impact={},impactRaw={};for(const y in imp){impact[y]=num(r[imp[y]]);impactRaw[y]=txt(r[imp[y]])}
+    items.push({id:gid+'_'+slug(no2),gid,no:no2,area:g('area'),owner:g('owner').replace(/\s*\n\s*/g,', '),task:g('task'),steps:g('steps'),disadv:g('disadv'),prob:g('prob'),comments:g('comments'),status:g('status'),impact,impactRaw,actual:C.actual>=0?num(r[C.actual]):null,actualRaw:g('actual'),excelType:g('type'),start:C.start>=0?mon(r[C.start]):'',excelBudget:g('budget'),order:items.length});
+  }
+  return{group:{id:gid,no,name,lead,members,target:num(right(pT)),current:num(right(pC)),currency:cur,years:Object.keys(imp),actualYear,sheet,fileName:txt(fileName),updatedAt:new Date().toISOString()},items};
+}
+
+const RO=true;
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=v=>v==null?'—':'€'+Math.round(v).toLocaleString('tr-TR');
+const pct=v=>v==null||!isFinite(v)?'—':'%'+(v*100).toLocaleString('tr-TR',{maximumFractionDigits:1});
+const TYPES={both:'EBITDA + nakit',ebitda:'Sadece EBITDA',cash:'Sadece nakit',unknown:'Belirsiz'};
+const BUD={in:'Bütçede',out:'Bütçe dışı',unknown:'Belirsiz'};
+const TCOL={both:'var(--both)',ebitda:'var(--ebitda)',cash:'var(--cash)',unknown:'var(--unk)'};
+const BCOL={in:'var(--in)',out:'var(--out)',unknown:'var(--unk)'};
+const SRC={excel:'Excel',kural:'otomatik kural',claude:'Claude',manuel:'manuel'};
+
+const S={groups:{},items:{},org:{mgmt:['Okan','İrem'],steerco:[]},orgLoaded:false,ready:{g:false,i:false},err:'',db:null,sample:null};
+let F={q:'',t:'',b:''};
+let pending=[];
+
+/* ---------- classification ---------- */
+const has=(t,list)=>list.filter(k=>t.includes(k));
+const KW={
+ cash:['stok','envanter','alacak','tahsilat','vade','faktoring','avans','kdv iade','vergi iade','borç','ödeme koşul','işletme sermayesi','capex','yatirim erteleme','yatirim','nakit akiş','teminat','depozito','peşin'],
+ ebitda:['karşilik','provizyon','değerleme','amortisman','tahakkuk','reklasifikasyon','muhasebe','kur farki','sinir ötesi dağitim','transfer fiyat'],
+ both:['gider','masraf','maliyet','tasarruf','lisans','danişman','komisyon','prim','navlun','fiyat','iptal','sözleşme','tedarik','enerji','elektrik','sunucu','satiş','satin alma','bertaraf','seyahat','numune','ücret','fatura']
+};
+function ruleType(it){
+ const title=trl(it.area+' '+it.task), all=trl([it.area,it.task,it.steps,it.comments,it.status].join(' '));
+ for(const t of [title,all]){
+  const c=has(t,KW.cash),e=has(t,KW.ebitda),b=has(t,KW.both);
+  if(c.length&&c.length>=b.length&&!e.length)return{v:'cash',why:'Anahtar kelime: '+c.slice(0,3).join(', ')};
+  if(e.length&&!c.length&&e.length>=b.length)return{v:'ebitda',why:'Anahtar kelime: '+e.slice(0,3).join(', ')};
+  if(b.length)return{v:'both',why:'Gider/maliyet azaltımı: '+b.slice(0,3).join(', ')};
+ }
+ return{v:'unknown',why:'Açıklamada belirleyici ifade yok'};
+}
+function ruleBudget(it){
+ const t=trl([it.area,it.task,it.steps,it.comments,it.status,it.disadv].join(' '));
+ let m=t.match(/bütçe ?dişi|bütçede (yok|olmayan|olamayan|bulunmayan|yer almayan)|bütçelenmemiş|bütçeye (dahil değil|alinmamiş|konmamiş)|unbudgeted|not in budget/);
+ if(m)return{v:'out',why:'İfade: “'+m[0]+'”'};
+ m=t.match(/bütçede (var|mevcut|yer al|bulunuyor)|bütçe(ye|de)? dahil|bütçelen(miş|di)|bütçe(si)? kapsamin|bütçeye (konuldu|alindi|yansitildi)|in budget|budgeted/);
+ if(m)return{v:'in',why:'İfade: “'+m[0]+'”'};
+ return{v:'unknown',why:'Açıklamada bütçe bilgisi yok'};
+}
+function exType(s){const t=trl(s);if(!t)return null;const e=/ebi[dt]+a/.test(t),n=/nakit|cash/.test(t);return e&&n?'both':e?'ebitda':n?'cash':null}
+function exBud(s){const t=trl(s);if(!t)return null;if(/dişi|hayir|yok|değil|^no$|^out|not in/.test(t))return'out';if(/evet|var|içi|^in$|^yes$|bütçede|budgeted/.test(t))return'in';return null}
+function cls(it){
+ let r=ruleType(it),type={v:r.v,src:'kural',why:r.why};
+ const ex=exType(it.excelType);if(ex)type={v:ex,src:'excel',why:'Excel EBITDA/Nakit sütunu: '+it.excelType};
+ if(it.ai&&it.ai.type&&it.ai.type!=='unknown')type={v:it.ai.type,src:'claude',why:(it.ai.why||'')+(ex&&ex!==it.ai.type?' (Excel: '+it.excelType+')':'')};
+ if(it.man&&it.man.type)type={v:it.man.type,src:'manuel',why:it.man.note||''};
+ r=ruleBudget(it);let bud={v:r.v,src:'kural',why:r.why};
+ if(it.ai&&it.ai.budget)bud={v:it.ai.budget,src:'claude',why:it.ai.budget==='unknown'?'Metinde bütçe bilgisi yok':(it.ai.bwhy||it.ai.why||'')};
+ const eb=exBud(it.excelBudget);if(eb)bud={v:eb,src:'excel',why:'Excel bütçe sütunu: '+it.excelBudget};
+ if(it.man&&it.man.budget)bud={v:it.man.budget,src:'manuel',why:''};
+ return{type,bud};
+}
+
+/* ---------- data helpers ---------- */
+const groups=()=>Object.values(S.groups).sort((a,b)=>(+a.no||999)-(+b.no||999)||String(a.name).localeCompare(b.name,'tr'));
+const itemsOf=gid=>Object.values(S.items).filter(i=>i.gid===gid).sort((a,b)=>a.order-b.order);
+const yearOf=()=>{let a=0,y=0;for(const g of Object.values(S.groups)){a=Math.max(a,+g.actualYear||0);for(const x of g.years||[])y=Math.max(y,+x)}return String(a||y||new Date().getFullYear())};
+const gname=g=>(g.no?'Proje '+g.no+' · ':'')+g.name;
+
+function agg(items,Y){
+ const by={type:{},bud:{},mx:{}};
+ for(const k in TYPES)by.type[k]={n:0,plan:0,act:0};
+ for(const k in BUD)by.bud[k]={n:0,plan:0,act:0};
+ let noAmt=0;
+ for(const it of items){const c=cls(it),p=it.impact?.[Y],a=it.actual;
+  if(p==null)noAmt++;
+  for(const [o,k] of [[by.type,c.type.v],[by.bud,c.bud.v]]){o[k].n++;o[k].plan+=p||0;o[k].act+=a||0}
+  const mk=c.type.v+'|'+c.bud.v;(by.mx[mk]??={n:0,plan:0,act:0});by.mx[mk].n++;by.mx[mk].plan+=p||0;by.mx[mk].act+=a||0;
+ }
+ return{...by,noAmt};
+}
+
+/* ---------- views ---------- */
+function splitCard(title,sub,obj,labels,colors,keyName){
+ const tot=Object.values(obj).reduce((s,o)=>s+o.plan,0)||1, totN=Object.values(obj).reduce((s,o)=>s+o.n,0)||1;
+ return `<div class="card"><h2>${title}</h2><p class="sub">${sub}</p><div class="rows">${Object.keys(labels).map(k=>{const o=obj[k];return `<div class="row" title="${esc(labels[k])}: ${o.n} inisiyatif, plan ${eur(o.plan)}, fiili ${eur(o.act)}">
+ <div class="lab"><span><span class="dot" style="background:${colors[k]}"></span>${labels[k]}</span><span><b>${o.n}</b> inisiyatif <small>· plan ${eur(o.plan)} · fiili ${eur(o.act)}</small></span></div>
+ <div class="track"><i style="width:${o.n/totN*100}%;background:${colors[k]}"></i></div></div>`}).join('')}</div>
+ <p class="src mt">Çubuk uzunluğu inisiyatif sayısını gösterir.</p></div>`;
+}
+
+function hero(html){$('#hero').innerHTML=html}
+
+function vPanel(){
+ const gs=groups(),Y=yearOf(),all=Object.values(S.items);
+ const T=gs.reduce((s,g)=>s+(g.target||0),0),C=gs.reduce((s,g)=>s+(g.current||0),0);
+ const a=agg(all,Y);
+ const unc=all.filter(i=>{const c=cls(i);return c.type.v==='unknown'||c.bud.v==='unknown'}).length;
+ hero(`<h1>${T?`Program ${Y} hedefinin ${pct(C/T)}’ine ulaştı`:'Cash Generation programı'}</h1>
+ <p>${gs.length} proje grubu, ${all.length} inisiyatif. Hedef ve güncel değer grupların Excel dosyalarındaki “Hedef Değer” ve “Güncel Değer” alanlarının toplamıdır.</p>
+ <div class="prog" title="Gerçekleşme ${pct(T?C/T:0)}"><i style="width:${T?Math.min(100,C/T*100):0}%"></i></div>
+ <div class="kpis"><div class="kpi"><b>${eur(T)}</b><span>Toplam hedef</span></div><div class="kpi"><b>${eur(C)}</b><span>Güncel değer</span></div><div class="kpi"><b>${pct(T?C/T:null)}</b><span>Gerçekleşme</span></div><div class="kpi"><b>${all.length}</b><span>İnisiyatif · ${a.noAmt} tanesinin tutarı yok</span></div><div class="kpi"><b>${unc}</b><span>Sınıflandırması netleşmemiş</span></div></div>`);
+ if(!gs.length)return `<div class="empty"><h2>Henüz proje grubu yok</h2></div>`;
+ const mxRows=['both','ebitda','cash','unknown'];
+ return `<div class="grid">
+ ${splitCard('Katkı türü',`${Y} plan ve fiili tasarruf, katkı türüne göre`,a.type,TYPES,TCOL)}
+ ${splitCard('Bütçe durumu',`İnisiyatifin bütçede olup olmadığına göre`,a.bud,BUD,BCOL)}
+ </div>
+ <div class="card mt"><h2>Katkı türü × bütçe</h2><p class="sub">Her hücrede inisiyatif sayısı ve ${Y} planlanan etki</p>
+ <div class="scroll"><table><thead><tr><th></th>${Object.keys(BUD).map(b=>`<th class="n">${BUD[b]}</th>`).join('')}<th class="n">Toplam</th></tr></thead><tbody>
+ ${mxRows.map(t=>`<tr><td><span class="dot" style="background:${TCOL[t]}"></span>${TYPES[t]}</td>${Object.keys(BUD).map(b=>{const o=a.mx[t+'|'+b];return `<td class="n">${o?`<b>${o.n}</b><br><small>${eur(o.plan)}</small>`:'<span class="src">–</span>'}</td>`}).join('')}<td class="n"><b>${a.type[t].n}</b><br><small>${eur(a.type[t].plan)}</small></td></tr>`).join('')}
+ </tbody></table></div></div>
+ <div class="card mt"><h2>Proje grupları</h2><p class="sub">Hedefe göre gerçekleşme</p>
+ <table class="stack"><thead><tr><th>Grup</th><th>Lider</th><th class="n">Hedef</th><th class="n">Güncel</th><th>Gerçekleşme</th><th class="n">İnisiyatif</th><th>Son yükleme</th></tr></thead><tbody>
+ ${gs.map(g=>{const r=g.target?g.current/g.target:null,n=itemsOf(g.id).length;return `<tr><td><a href="#g-${esc(g.id)}"><b>${esc(gname(g))}</b></a></td><td>${esc(g.lead?.name)}</td><td class="n">${eur(g.target)}</td><td class="n">${eur(g.current)}</td><td>${pct(r)}<div class="pbar"><i style="width:${r?Math.min(100,r*100):0}%"></i></div></td><td class="n">${n}</td><td>${esc(fmtDate(g.updatedAt))}</td></tr>`}).join('')}
+ </tbody></table></div>`;
+}
+
+function fmtDate(s){if(!s)return'';const d=new Date(s);return isNaN(d)?'':d.toLocaleDateString('tr-TR',{day:'numeric',month:'short',year:'numeric'})}
+
+function vGroups(){
+ const gs=groups();
+ hero(`<h1>Proje grupları</h1><p>${gs.length} grup. Her grubun sayfasında lider, ekip ve inisiyatifler yer alır. Gruplar, Excel dosyaları proje yönetimine iletildikçe güncellenir.</p>`);
+ if(!gs.length)return `<div class="empty"><p>Henüz grup yok.</p></div>`;
+ return `<div class="grid">${gs.map(g=>{const its=itemsOf(g.id),a=agg(its,yearOf()),r=g.target?g.current/g.target:null;return `<a class="card" href="#g-${esc(g.id)}" style="text-decoration:none">
+ <h3>${esc(gname(g))}</h3><p class="sub" style="margin:4px 0 12px">Lider: ${esc(g.lead?.name)} · ${(g.members||[]).length} ekip üyesi · ${its.length} inisiyatif</p>
+ <div class="lab" style="display:flex;justify-content:space-between"><span>${eur(g.current)} / ${eur(g.target)}</span><b>${pct(r)}</b></div><div class="pbar"><i style="width:${r?Math.min(100,r*100):0}%"></i></div>
+ <div class="track mt" title="Katkı türü dağılımı">${Object.keys(TYPES).map(k=>a.type[k].n?`<i style="flex:${a.type[k].n};background:${TCOL[k]}" title="${TYPES[k]}: ${a.type[k].n}"></i>`:'').join('')}</div>
+ <div class="legend mt" style="margin:8px 0 0">${Object.keys(TYPES).filter(k=>a.type[k].n).map(k=>`<span><span class="dot" style="background:${TCOL[k]}"></span>${TYPES[k]} ${a.type[k].n}</span>`).join('')}</div></a>`}).join('')}</div>`;
+}
+
+function vGroup(id){
+ const g=S.groups[id];
+ if(!g){hero(`<h1>Grup bulunamadı</h1>`);return `<p><a href="#gruplar">Gruplara dön</a></p>`}
+ const its=itemsOf(id),Y=yearOf(),a=agg(its,Y),r=g.target?g.current/g.target:null;
+ hero(`<p style="margin:0"><a href="#gruplar" style="color:#c9d2ee">Proje grupları</a></p><h1>${esc(gname(g))}</h1>
+ <p>Lider: <b style="color:#fff">${esc(g.lead?.name)}</b>${g.lead?.dept?' ('+esc(g.lead.dept)+')':''} · Son yükleme ${esc(fmtDate(g.updatedAt))}${g.fileName?' · '+esc(g.fileName):''}</p>
+ <div class="people">${(g.members||[]).map(m=>`<span>${esc(m.name)}${m.dept?`<small>${esc(m.dept)}</small>`:''}</span>`).join('')}</div>
+ <div class="prog"><i style="width:${r?Math.min(100,r*100):0}%"></i></div>
+ <div class="kpis"><div class="kpi"><b>${eur(g.target)}</b><span>Hedef değer</span></div><div class="kpi"><b>${eur(g.current)}</b><span>Güncel değer</span></div><div class="kpi"><b>${pct(r)}</b><span>Gerçekleşme</span></div><div class="kpi"><b>${its.length}</b><span>İnisiyatif · ${a.noAmt} tutarsız</span></div></div>`);
+ const fl=its.filter(it=>{const c=cls(it);return(!F.t||c.type.v===F.t)&&(!F.b||c.bud.v===F.b)&&(!F.q||trl(JSON.stringify([it.area,it.task,it.owner,it.status])).includes(trl(F.q)))});
+ return `<div class="grid">${splitCard('Katkı türü',`${Y} plan ve fiili`,a.type,TYPES,TCOL)}${splitCard('Bütçe durumu','Bütçede olup olmadığı',a.bud,BUD,BCOL)}</div>
+ <h2 class="mt" style="margin-top:28px">İnisiyatifler</h2>
+ <div class="tools">
+  <input id="fq" type="search" placeholder="Ara" aria-label="İnisiyatiflerde ara" value="${esc(F.q)}">
+  <select id="ft" aria-label="Katkı türü filtresi"><option value="">Tüm katkı türleri</option>${Object.entries(TYPES).map(([k,v])=>`<option value="${k}"${F.t===k?' selected':''}>${v}</option>`).join('')}</select>
+  <select id="fb" aria-label="Bütçe filtresi"><option value="">Tüm bütçe durumları</option>${Object.entries(BUD).map(([k,v])=>`<option value="${k}"${F.b===k?' selected':''}>${v}</option>`).join('')}</select>
+  <span class="sp"></span>
+ </div>
+ <p class="src">${fl.length} / ${its.length} inisiyatif. Katkı türü ve bütçe sınıflandırması proje yönetimi tarafından yapılır; gerekçesi her inisiyatifin altında yazar.</p>
+ ${fl.map(itemCard).join('')||'<div class="empty">Filtreye uyan inisiyatif yok.</div>'}`;
+}
+
+function itemCard(it){
+ const c=cls(it),Y=yearOf(),p=it.impact?.[Y];
+ const sel=(k,map,cur,man)=>`<select data-id="${esc(it.id)}" data-k="${k}" aria-label="${k==='type'?'Katkı türü':'Bütçe durumu'}"><option value=""${!man?' selected':''}>Otomatik (${map[cur]})</option>${Object.entries(map).filter(([v])=>v!=='unknown').map(([v,l])=>`<option value="${v}"${man===v?' selected':''}>${l}</option>`).join('')}</select>`;
+ const det=[['Tasarruf başlangıç ayı',it.start],['Uygulama adımları',it.steps],['Güncel durum',it.status],['Yorumlar',it.comments],['Olası dezavantajlar',it.disadv],['Gerçekleşme olasılığı',it.prob]].filter(x=>x[1]);
+ const imp=Object.entries(it.impactRaw||{}).filter(([,v])=>v).map(([y,v])=>`${y}: ${it.impact[y]!=null?eur(it.impact[y]):esc(v)}`).join(' · ');
+ return `<div class="item" data-t="${c.type.v}">
+ <div class="ih"><div><h3><span class="no">${esc(it.no)}</span>${esc(it.area)}</h3>${it.task?`<p>${esc(it.task)}</p>`:''}<p>Sorumlu: ${esc(it.owner)||'—'}</p></div>
+ <div class="nums"><div><span>${Y} plan</span><b>${p!=null?eur(p):esc(it.impactRaw?.[Y]||'—')}</b></div><div><span>${Y} fiili</span><b>${it.actual!=null?eur(it.actual):esc(it.actualRaw||'—')}</b></div></div></div>
+ <div class="cls">
+ <span class="chip"><span class="dot" style="background:${TCOL[c.type.v]};margin:0"></span>${TYPES[c.type.v]}</span><span class="chip"><span class="dot" style="background:${BCOL[c.bud.v]};margin:0"></span>${BUD[c.bud.v]}</span></div>
+ <div class="why">Katkı: ${SRC[c.type.src]}${c.type.why?' — '+esc(c.type.why):''} · Bütçe: ${SRC[c.bud.src]}${c.bud.why?' — '+esc(c.bud.why):''}</div>
+ ${det.length||imp?`<details><summary>Detaylar</summary><div class="det">${imp?`<div><b>Etki (EUR)</b>${imp}</div>`:''}${det.map(([l,v])=>`<div><b>${l}</b>${esc(v)}</div>`).join('')}</div></details>`:''}
+ </div>`;
+}
+function ruleOrAuto(it,k){const x={...it,man:null};return cls(x)[k].v}
+
+function vOrg(){
+ const gs=groups(),o=S.org;
+ hero(`<h1>Organizasyon</h1><p>Proje yönetimi, steering komite ve proje gruplarının liderleri ile ekipleri.</p>
+ <div class="kpis"><div class="kpi"><b>${o.mgmt.length}</b><span>Proje yönetimi</span></div><div class="kpi"><b>${o.steerco.length}</b><span>Steering komite</span></div><div class="kpi"><b>${gs.length}</b><span>Proje grubu</span></div><div class="kpi"><b>${gs.reduce((s,g)=>s+1+(g.members||[]).length,0)}</b><span>Grup lider ve üyesi</span></div></div>`);
+ return `<div class="grid">
+ <div class="card"><h2>Proje yönetimi</h2><div class="people">${o.mgmt.map(n=>`<span>${esc(n)}</span>`).join('')}</div></div>
+ <div class="card"><h2>Steering komite</h2><div class="people">${o.steerco.map(n=>`<span>${esc(n)}</span>`).join('')}</div></div>
+ </div>
+ <div class="card mt"><h2>Proje grupları ve ekipler</h2>
+ <table class="stack"><thead><tr><th>Grup</th><th>Lider</th><th>Ekip üyeleri</th></tr></thead><tbody>
+ ${gs.map(g=>`<tr><td><a href="#g-${esc(g.id)}"><b>${esc(gname(g))}</b></a></td><td>${esc(g.lead?.name)}<br><small class="src">${esc(g.lead?.dept)}</small></td><td>${(g.members||[]).map(m=>esc(m.name)+(m.dept?` <small class="src">(${esc(m.dept)})</small>`:'')).join(', ')}</td></tr>`).join('')||'<tr><td colspan="3">Henüz grup yok.</td></tr>'}
+ </tbody></table></div>`;
+}
+
+function vUpload(){
+ hero(`<h1>Excel yükle</h1><p><b style="color:#fff">Önerilen yol:</b> grubun Excel dosyasını proje sohbetine gönderin; Claude dosyayı okuyup bu platformu otomatik doldurur ve inisiyatifleri sınıflandırır. Kimsenin hücre doldurmasına gerek yok.</p><p>Alternatif olarak grupların standart Cash Generation Excel dosyalarını buraya bırakın. Dosyadaki proje adı ve dosya adındaki “ProjeNN” numarasıyla grup tanınır; aynı grup tekrar yüklenirse güncellenir, yeni bir grupsa eklenir. Manuel sınıflandırmalar korunur.</p>`);
+ return `<label class="drop" id="drop"><input type="file" id="file" accept=".xlsx,.xls,.xlsm" multiple hidden><h3>Dosyaları sürükleyip bırakın</h3><p class="src">ya da seçmek için tıklayın · birden çok dosya olabilir</p><span class="btn">Dosya seç</span></label>
+ <div id="prev" class="mt">${prevHTML()}</div>`;
+}
+function prevHTML(){
+ if(!pending.length)return'';
+ return `<h2>Önizleme</h2>${pending.map((p,i)=>p.err?`<div class="note">${esc(p.file)}: ${esc(p.err)}</div>`:`<div class="card" style="margin-bottom:12px">
+ <h3>${esc(gname(p.group))} ${S.groups[p.group.id]?'<span class="chip">güncellenecek</span>':'<span class="chip">yeni grup</span>'}</h3>
+ <p class="sub" style="margin:6px 0 0">${esc(p.file)} · Lider ${esc(p.group.lead.name)} · ${p.group.members.length} üye · ${p.items.length} inisiyatif · Hedef ${eur(p.group.target)} · Güncel ${eur(p.group.current)}</p>
+ <div class="tools mt"><label class="src">Grup no <input data-pi="${i}" data-f="no" value="${esc(p.group.no)}" style="width:80px"></label><label class="src">Grup adı <input data-pi="${i}" data-f="name" value="${esc(p.group.name)}"></label></div></div>`).join('')}
+ <div class="tools"><button class="pri" id="commit">Platforma kaydet</button><button id="cancel">Vazgeç</button></div>`;
+}
+
+async function readFiles(files){
+ if(!window.XLSX){toast('Excel okuyucu yüklenemedi, sayfayı yenileyin.');return}
+ for(const f of files){try{const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});const r=parseWorkbook(XLSX,wb,f.name);pending.push({file:f.name,...r})}catch(e){pending.push({file:f.name,err:e.message||String(e)})}}
+ $('#prev').innerHTML=prevHTML();
+}
+
+async function commit(){
+ if(!S.db){toast('Kayıt için veritabanı bağlantısı yok.');return}
+ const btn=$('#commit');btn.disabled=true;btn.textContent='Kaydediliyor…';
+ try{
+ for(const p of pending.filter(p=>!p.err)){
+  const g=p.group;const nid=slug((g.no?'proje'+g.no+'-':'')+g.name);
+  if(nid!==g.id){p.items.forEach(it=>{it.id=it.id.replace(g.id,nid);it.gid=nid});g.id=nid}
+  const old=S.groups[g.id];
+  g.history=[...((old&&old.history)||[]),{at:g.updatedAt,target:g.target,current:g.current,file:g.fileName}].slice(-60);
+  await S.db.doc('groups/'+g.id).set(g);
+  const keep=new Set();
+  for(const it of p.items){const o=S.items[it.id];if(o){if(o.man)it.man=o.man;if(o.ai)it.ai=o.ai}keep.add(it.id);await S.db.doc('items/'+it.id).set(it)}
+  for(const o of itemsOf(g.id))if(!keep.has(o.id))await S.db.doc('items/'+o.id).delete();
+ }
+ const n=pending.filter(p=>!p.err).length;pending=[];toast(n+' grup kaydedildi.');location.hash='#panel';
+ }catch(e){toast('Kaydedilemedi: '+(e.message||e.code));btn.disabled=false;btn.textContent='Platforma kaydet'}
+}
+
+async function setMan(id,k,v){
+ if(!S.db)return toast('Veritabanı bağlantısı yok.');
+ const it=S.items[id];const man={...(it.man||{})};if(v)man[k]=v;else delete man[k];
+ try{await S.db.doc('items/'+id).update({man})}catch(e){toast('Kaydedilemedi: '+(e.message||e.code))}
+}
+
+async function aiClassify(gid){
+ const its=itemsOf(gid),btn=$('#ai');btn.disabled=true;btn.textContent='Claude sınıflandırıyor…';
+ const data=its.map(i=>({id:i.id,alan:i.area,gorev:i.task,adimlar:(i.steps||'').slice(0,500),guncel_durum:(i.status||'').slice(0,900),yorum:(i.comments||'').slice(0,300),excel_ebitda_nakit:i.excelType||''}));
+ const prompt=`Bir şirketin Cash Generation (nakit yaratma) programındaki inisiyatifleri sınıflandır.
+Her inisiyatif için iki karar ver:
+1) "type": katkı türü
+ - "both": hem EBITDA hem nakit. Gider/maliyet azaltımı veya gelir artışı; kâr-zarara yansır ve nakit çıkışını azaltır/girişi artırır (ör. lisans, danışmanlık, enerji, navlun, komisyon tasarrufu).
+ - "ebitda": sadece EBITDA. Nakit hareketi yaratmayan ya da nakit etkisi başka dönemde olan muhasebesel etki (ör. karşılık, değerleme, iç dağıtım/yeniden sınıflandırma).
+ - "cash": sadece nakit. İşletme sermayesi ve bilanço kalemleri (stok azaltma, alacak tahsilatı, tedarikçi vadesi, capex erteleme, vergi/teşvik iadesi zamanlaması); EBITDA'ya etkisi yok.
+ - "unknown": açıklama karar vermeye yetmiyorsa.
+2) "budget": "in" (tasarruf/etki şirket bütçesinde zaten var, bütçe kapsamında), "out" (bütçe dışı, bütçeye ek katkı), "unknown" (metinde bilgi yoksa). Tahmin etme; açık işaret yoksa "unknown" ver.
+"why": Türkçe, en fazla 15 kelimelik gerekçe.
+Yalnızca şu JSON'u döndür: {"items":[{"id":"...","type":"...","budget":"...","why":"..."}]}
+İnisiyatifler:
+${JSON.stringify(data)}`;
+ try{
+  const res=await S.sample.json(prompt,{modelTier:'default'});
+  const list=(res&&res.items)||[];let n=0;
+  for(const r of list){if(!S.items[r.id])continue;const type=['both','ebitda','cash','unknown'].includes(r.type)?r.type:'unknown',budget=['in','out','unknown'].includes(r.budget)?r.budget:'unknown';
+   await S.db.doc('items/'+r.id).update({ai:{type,budget,why:String(r.why||'').slice(0,200),at:new Date().toISOString()}});n++}
+  toast(n+' inisiyatif Claude ile sınıflandırıldı.');
+ }catch(e){toast(e.code==='not_granted'?'Claude erişimine izin verilmedi.':'Sınıflandırılamadı: '+(e.message||e.code))}
+ const b=$('#ai');if(b){b.disabled=false;b.textContent='Claude ile sınıflandır'}
+}
+
+let delArm=0;
+async function delGroup(id){
+ const b=$('#delg');
+ if(Date.now()-delArm>4000){delArm=Date.now();b.textContent='Silmek için tekrar tıklayın';return}
+ try{for(const it of itemsOf(id))await S.db.doc('items/'+it.id).delete();await S.db.doc('groups/'+id).delete();toast('Grup silindi.');location.hash='#gruplar'}catch(e){toast('Silinemedi: '+(e.message||e.code))}
+}
+
+async function saveOrg(){
+ const split=s=>s.split('\n').map(x=>x.trim()).filter(Boolean);
+ const org={mgmt:split($('#om').value),steerco:split($('#os').value)};
+ try{await S.db.doc('config/org').set(org);toast('Organizasyon kaydedildi.')}catch(e){toast('Kaydedilemedi: '+(e.message||e.code))}
+}
+
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,4000)}
+
+/* ---------- router ---------- */
+let dirty=false;
+function route(){return(location.hash||'#panel').slice(1)}
+function render(){
+ const a=document.activeElement;
+ if(a&&a!==document.body&&$('#app').contains(a)&&/SELECT|INPUT|TEXTAREA/.test(a.tagName)){dirty=true;return}
+ dirty=false;
+ const r=route();
+ document.querySelectorAll('#nav a').forEach(x=>{const on=x.dataset.r===r||(r.startsWith('g-')&&x.dataset.r==='gruplar');on?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current')});
+ let html;
+ if(S.err&&!Object.keys(S.groups).length){hero(`<h1>Cash Generation programı</h1>`);html=`<div class="note">${esc(S.err)}</div>`}
+ else if(!S.ready.g&&!S.err){if($('#lock'))return;html=`<div class="empty">Veriler yükleniyor…</div>`}
+ else html=r==='gruplar'?vGroups():r.startsWith('g-')?vGroup(r.slice(2)):r==='organizasyon'?vOrg():vPanel();
+ if(S.err&&Object.keys(S.groups).length)html=`<div class="note">${esc(S.err)}</div>`+html;
+ $('#app').innerHTML=html;
+}
+addEventListener('hashchange',()=>{scrollTo(0,0);render()});
+document.addEventListener('focusout',()=>setTimeout(()=>{if(dirty)render()},0));
+
+/* ---------- events ---------- */
+const app=$('#app');
+app.addEventListener('change',e=>{const t=e.target;
+ if(t.id==='file'){readFiles([...t.files]);t.value=''}
+ else if(t.id==='ft'){F.t=t.value;dirty=false;t.blur();render()}
+ else if(t.id==='fb'){F.b=t.value;dirty=false;t.blur();render()}
+ else if(t.dataset.k){setMan(t.dataset.id,t.dataset.k,t.value);t.blur()}
+ else if(t.dataset.pi){const p=pending[+t.dataset.pi];p.group[t.dataset.f]=t.value.trim()}
+});
+let qt;app.addEventListener('input',e=>{if(e.target.id==='fq'){F.q=e.target.value;clearTimeout(qt);qt=setTimeout(()=>{const pos=e.target.selectionStart;dirty=false;const a=document.activeElement;a.blur();render();const n=$('#fq');if(n){n.focus();n.setSelectionRange(pos,pos)}},350)}});
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='commit')commit();else if(b.id==='cancel'){pending=[];$('#prev').innerHTML=''}
+ else if(b.id==='ai')aiClassify(b.dataset.g);else if(b.id==='delg')delGroup(b.dataset.g);else if(b.id==='osave')saveOrg()});
+app.addEventListener('dragover',e=>{const d=e.target.closest('#drop');if(d){e.preventDefault();d.classList.add('on')}});
+app.addEventListener('dragleave',e=>{const d=e.target.closest('#drop');if(d)d.classList.remove('on')});
+app.addEventListener('drop',e=>{const d=e.target.closest('#drop');if(d){e.preventDefault();d.classList.remove('on');readFiles([...e.dataTransfer.files])}});
+
+/* ---------- boot ---------- */
+const hot=null;
+hot?.snapshot?.(()=>({F}));
+const start=d=>{if(d&&d.F)F={...F,...d.F};render();connect()};
+hot?.ready?hot.ready(start):start(hot?.data??{});
+
+async function connect(){
+ const saved=(()=>{try{return sessionStorage.getItem('cg-pw')}catch{return null}})();
+ let enc;
+ try{const r=await fetch('data.enc.json',{cache:'no-store'});enc=await r.json()}catch(e){S.err='Veri dosyası alınamadı.';render();return}
+ const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+ async function open(pw){
+  const k0=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(enc.salt),iterations:enc.iter,hash:'SHA-256'},k0,{name:'AES-GCM',length:256},false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(enc.iv)},key,b64(enc.ct));
+  const d=JSON.parse(new TextDecoder().decode(pt));
+  S.groups=d.groups||{};S.items=d.items||{};if(d.org)S.org={mgmt:[...(d.org.mgmt||[])],steerco:[...(d.org.steerco||[])]};
+  S.ready.g=S.ready.i=true;S.err='';try{sessionStorage.setItem('cg-pw',pw)}catch{}
+  window.removeEventListener('hashchange',lockGuard);render();
+ }
+ function lockGuard(){showLock()}
+ function showLock(msg){
+  hero(`<h1>Cash Generation programı</h1><p>Bu sayfa şifre ile korunur. Şifreyi proje yönetiminden alabilirsiniz.</p>`);
+  $('#app').innerHTML=`<form id="lock" class="card" style="max-width:420px"><h2>Giriş</h2><label class="src" for="pw">Şifre</label><input id="pw" type="password" autocomplete="current-password" style="width:100%;margin:6px 0 12px" required>${msg?`<p class="note">${esc(msg)}</p>`:''}<button class="pri" type="submit">Aç</button></form>`;
+  $('#lock').addEventListener('submit',async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;b.textContent='Açılıyor…';try{await open($('#pw').value)}catch{showLock('Şifre hatalı.')}});
+  $('#pw').focus();
+ }
+ if(saved){try{await open(saved);return}catch{}}
+ window.addEventListener('hashchange',lockGuard);
+ showLock();
+}
+}
+</script>
+</body>
+</html>
